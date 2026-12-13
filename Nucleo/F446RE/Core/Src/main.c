@@ -31,12 +31,21 @@
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
 
+typedef struct {
+  uint8_t Ha;
+  uint8_t Hb;
+  uint8_t Hc;
+} HallSample;
+
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
 
 #define DEBOUNCE_TIME_MS 30U
+
+#define BUFFER_SIZE 128
+#define UART_BUFFER_SIZE 64
 
 /* USER CODE END PD */
 
@@ -66,6 +75,17 @@ bool motor_run = false;
 static GPIO_PinState last_raw_state = GPIO_PIN_SET;
 static GPIO_PinState stable_button_state = GPIO_PIN_SET;
 static uint32_t last_debounce_time = 0;
+
+uint32_t Ha = 0;
+uint32_t Hb = 0;
+uint32_t Hc = 0;
+
+HallSample hall_buffer[BUFFER_SIZE];
+uint16_t buffer_index = 0;
+
+uint8_t prev_Ha = 0xFF;
+uint8_t prev_Hb = 0xFF;
+uint8_t prev_Hc = 0xFF;
 
 /* USER CODE END PV */
 
@@ -109,6 +129,24 @@ void toggle_motor_state(void) {
       if (stable_button_state == GPIO_PIN_RESET) {
         motor_run = !motor_run;
       }
+    }
+  }
+}
+
+void log_hall_values(void) {
+  if (Ha != prev_Ha || Hb != prev_Hb || Hc != prev_Hc) {
+    hall_buffer[buffer_index++] = (HallSample){Ha, Hb, Hc};
+
+    prev_Ha = Ha;
+    prev_Hb = Hb;
+    prev_Hc = Hc;
+
+    if (buffer_index >= BUFFER_SIZE) {
+      for (uint16_t i = 0; i < BUFFER_SIZE; i++) {
+        printf("%u,%u,%u\r\n", hall_buffer[i].Ha, hall_buffer[i].Hb, hall_buffer[i].Hc);
+      }
+
+      buffer_index = 0;
     }
   }
 }
@@ -167,23 +205,26 @@ int main(void)
     static uint32_t last_toggle_time = 0;
     uint32_t current_time = HAL_GetTick();
 
-    uint32_t Ha = HAL_GPIO_ReadPin(Ha_GPIO_Port, Ha_Pin);
-    uint32_t Hb = HAL_GPIO_ReadPin(Hb_GPIO_Port, Hb_Pin);
-    uint32_t Hc = HAL_GPIO_ReadPin(Hc_GPIO_Port, Hc_Pin);
+    Ha = HAL_GPIO_ReadPin(Ha_GPIO_Port, Ha_Pin);
+    Hb = HAL_GPIO_ReadPin(Hb_GPIO_Port, Hb_Pin);
+    Hc = HAL_GPIO_ReadPin(Hc_GPIO_Port, Hc_Pin);
 
     if (HAL_ADC_PollForConversion(&hadc1, 10) == HAL_OK)
     {
       pot = HAL_ADC_GetValue(&hadc1);
+
+      // moving average
       pot_filtered += 0.05f * ((float)pot - pot_filtered);
       pot = (uint32_t)pot_filtered;
       const uint32_t new_pot_scaled = (pot * 1000U) / 4095U;
 
+      // deadband
       if (abs((int32_t)prev_pot - (int32_t)new_pot_scaled) > 4) {
         prev_pot = new_pot_scaled;
         pot_scaled = new_pot_scaled;
       }
     }
-    
+
     toggle_motor_state();
 
     if (current_time - last_toggle_time >= 500) // Toggle every 500 ms
@@ -191,8 +232,10 @@ int main(void)
       BSP_LED_Toggle(LED2);
       last_toggle_time = current_time;
 
-      printf("Ha: %lu, Hb: %lu, Hc: %lu\r\npot: %lu, btn: %lu, run: %lu\r\n", Ha, Hb, Hc, pot_scaled, stable_button_state, motor_run);
+      // printf("Ha: %lu, Hb: %lu, Hc: %lu\r\npot: %lu, btn: %lu, run: %lu\r\n", Ha, Hb, Hc, pot_scaled, stable_button_state, motor_run);
     }
+
+    log_hall_values();
 
     /* USER CODE END WHILE */
 
