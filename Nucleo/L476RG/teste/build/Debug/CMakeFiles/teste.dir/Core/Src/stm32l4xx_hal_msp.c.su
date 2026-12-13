@@ -1,0 +1,6 @@
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:64:6:HAL_MspInit	16	static
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:87:6:HAL_TIM_PWM_MspInit	24	static
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:104:6:HAL_TIM_MspPostInit	48	static
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:149:6:HAL_TIM_PWM_MspDeInit	16	static
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:171:6:HAL_USART_MspInit	184	static
+/home/pwoli/Devel/Teste/teste/Core/Src/stm32l4xx_hal_msp.c:220:6:HAL_USART_MspDeInit	16	static

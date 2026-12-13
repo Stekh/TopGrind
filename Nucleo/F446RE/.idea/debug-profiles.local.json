@@ -1,0 +1,18 @@
+{
+  "debug-profiles": [
+    {
+      "id": "dd9a6372-b155-4f7c-a2df-068d0529492f",
+      "type": "stlink",
+      "name": "ST-LINK",
+      "server": {
+        "executable": "/opt/stm32cubeclt/STLink-gdb-server/bin/ST-LINK_gdbserver",
+        "stm32CubeProgrammerPath": "/opt/stm32cubeclt/STM32CubeProgrammer/bin",
+        "stLinkFrequencyKHz": 8000
+      },
+      "gdb": {
+        "persistentSession": false,
+        "isLiveWatchesEnabled": true
+      }
+    }
+  ]
+}
