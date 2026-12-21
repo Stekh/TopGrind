@@ -148,6 +148,19 @@ static void Motor_BootstrapCharge(void)
   for (uint8_t i = 0; i < 3; i++) Phase_Set(i, PH_FLOAT, 0);
 }
 
+int next_value(int value)
+{
+  switch (value) {
+    case 0: return 1;
+    case 1: return 3;
+    case 2: return 2;
+    case 3: return 6;
+    case 4: return 4;
+    case 5: return 5;
+  }
+  return 1;
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -189,6 +202,8 @@ int main(void)
   uint8_t  lastHall = 0xFF;
   GPIO_PinState lastBtnState = GPIO_PIN_SET;
 
+  Motor_BootstrapCharge();
+
   /* USER CODE END 2 */
 
   /* Initialize leds */
@@ -217,19 +232,30 @@ int main(void)
         lastBtnState = b;
         if (b == GPIO_PIN_RESET)            /* pressed */
         {
-          if (!motorOn) { Motor_BootstrapCharge(); motorOn = 1; }
-          else          { motorOn = 0; }
-          lastHall = 0xFF;                /* force a commutation update */
+          // if (!motorOn) { Motor_BootstrapCharge(); motorOn = 1; }
+          // else          { motorOn = 0; }
+          // lastHall = 0xFF;                /* force a commutation update */
+
+          uint8_t val = 0;
+          for (uint8_t i = 0; i < 3; i++)
+          {
+            uint32_t manual_turn = next_value(val);
+            val++;
+            val %= 6;
+            PhaseState_t st = motorOn ? commTable[manual_turn][i] : PH_FLOAT;
+            Phase_Set(i, st, dutyCmd);
+          }
+
         }
       }
 
       /* Hall sensors: commutate whenever the state changes */
-      uint8_t h = Hall_Read();
-      if (h != lastHall)
-      {
-        lastHall = h;
-        Motor_Commutate();
-      }
+      // uint8_t h = Hall_Read();
+      // if (h != lastHall)
+      // {
+      //   lastHall = h;
+      //   Motor_Commutate();
+      // }
 
       /* Throttle every 10 ms */
       if (HAL_GetTick() - lastAdc >= 10U)
