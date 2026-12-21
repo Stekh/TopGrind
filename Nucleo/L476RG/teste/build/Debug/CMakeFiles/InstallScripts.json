@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"/home/pwoli/Devel/Teste/teste/build/Debug/cmake_install.cmake",
-		"/home/pwoli/Devel/Teste/teste/build/Debug/cmake/stm32cubemx/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

@@ -1,7 +1,0 @@
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:67:5:_write	32	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:82:5:main	24	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:147:6:SystemClock_Config	96	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:196:13:MX_TIM1_Init	96	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:273:13:MX_USART2_Init	8	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:306:13:MX_GPIO_Init	48	static
-/home/pwoli/Devel/Teste/teste/Core/Src/main.c:350:6:Error_Handler	4	static
